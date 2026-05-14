@@ -1,0 +1,14 @@
+# Adobe Extension Files
+cert.p12
+ZXPSignCmd.exe
+*.zxp
+.rnd
+
+# Backup and old versions
+old_version/
+*.bak
+*.emergency
+
+# OS files
+.DS_Store
+Thumbs.db
