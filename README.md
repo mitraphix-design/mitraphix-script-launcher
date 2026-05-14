@@ -2,7 +2,7 @@
 
 **Mitraphix Script Launcher** is a professional, high-performance Adobe Illustrator extension designed to streamline your script-based workflow. It provides a modern, glassmorphic interface to organize, search, and launch your custom scripts with ease.
 
-![Mitraphix Logo](logo/Horizontal.svg)
+
 
 ![Mitraphix Script Launcher Screenshot](screenshot.png)
 
