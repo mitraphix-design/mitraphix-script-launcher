@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Mitraphix Script Launcher</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-row top-row">
+            <div class="logo-container">
+                <img src="logo/Horizontal.svg" alt="Mitraphix" id="header-logo" title="Mitraphix Script Launcher v1.4.4">
+            </div>
+            <div class="actions">
+                <button id="add-folder-btn" title="Add Script Folder">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg>
+                </button>
+                <button id="refresh-btn" title="Refresh Scripts">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                </button>
+                <button id="menu-btn" title="Settings">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="header-row bottom-row">
+            <input type="text" id="search" placeholder="Search Script" autocomplete="off">
+        </div>
+    </div>
+
+    <div id="dropdown-menu" class="hidden">
+        <div class="menu-item" id="shortcut-manager-action">Shortcut Manager</div>
+        <div class="divider"></div>
+        <div class="menu-item danger" id="reset-action">Reset All Settings</div>
+        <div class="divider"></div>
+        <div class="menu-item" id="about-action">About</div>
+    </div>
+
+    <div id="folder-context-menu" class="hidden">
+        <div class="menu-item danger" id="remove-folder-action">Remove Folder</div>
+    </div>
+
+    <div id="scroll-container">
+        <div class="hint-text main-hint">Right-click any script to assign a custom shortcut</div>
+        <div id="file-tree"></div>
+    </div>
+
+    <!-- Shortcut Setter Modal -->
+    <div id="shortcut-modal" class="hidden modal-overlay">
+        <div class="modal-content">
+            <h4 id="modal-title">Set Shortcut</h4>
+            <div class="shortcut-display" id="shortcut-input">Press keys now...</div>
+            <div class="modal-actions">
+                <button id="btn-cancel">Cancel</button>
+                <button id="btn-clear">Clear</button>
+                <button id="btn-save" class="primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shortcut Manager Modal -->
+    <div id="shortcut-manager-modal" class="hidden modal-overlay">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <div class="header-with-icon">
+                    <img src="logo/Icon.svg" width="16" height="16" alt="Icon">
+                    <h4>Shortcut Manager</h4>
+                </div>
+                <button class="close-btn" onclick="document.getElementById('shortcut-manager-modal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="hint-text">Right-click a script in the main list to add a new shortcut</div>
+            <div class="manager-list-container">
+                <table id="shortcut-table">
+                    <thead>
+                        <tr>
+                            <th>Script Name</th>
+                            <th>Shortcut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shortcut-list-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="conflict-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4 style="margin-top:0; color:#e74c3c;">Shortcut Conflict</h4>
+            <p id="conflict-msg" style="font-size:11px; color:#bbb; margin:15px 0;"></p>
+            <div class="modal-actions">
+                <button id="conflict-cancel">Cancel</button>
+                <button id="conflict-confirm" class="danger">Overwrite</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (Shortcuts) -->
+    <div id="delete-confirm-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4>Delete Shortcut?</h4>
+            <p id="delete-msg">Are you sure you want to remove this shortcut?</p>
+            <div class="modal-actions">
+                <button id="cancel-delete">No, Keep It</button>
+                <button id="confirm-delete" class="danger">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4 style="margin-top:0; color:#e74c3c;">Full Reset?</h4>
+            <p style="font-size:11px; color:#bbb; margin:15px 0;">This will delete ALL saved folders and keyboard shortcuts. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="reset-cancel">Cancel</button>
+                <button id="reset-confirm" class="danger">Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Folder Removal Confirmation Modal -->
+    <div id="folder-delete-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4>Remove Folder?</h4>
+            <p id="folder-delete-msg">Are you sure you want to remove this folder from the launcher?</p>
+            <div class="modal-actions">
+                <button id="cancel-folder-delete">No, Keep It</button>
+                <button id="confirm-folder-delete" class="danger">Yes, Remove</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- About Modal -->
+    <div id="about-modal" class="hidden modal-overlay">
+        <div class="modal-content about-view">
+            <button class="close-btn" id="about-close-btn">&times;</button>
+            <img src="logo/Vertical.svg" alt="Mitraphix Logo" class="about-logo">
+            <h3>Mitraphix Script Launcher</h3>
+            <p class="version">v1.4.4 Stable</p>
+            
+            <div class="cta-section">
+                <p class="cta-text">Explore our open-source Illustrator scripts on GitHub. Support future Mitraphix tools with a donation.</p>
+                <div class="links">
+                    <div class="link-group">
+                        <button class="link-btn github-btn" onclick="openLink('https://github.com/mitraphix')">Visit GitHub</button>
+                    </div>
+                    <div class="link-group">
+                        <button class="link-btn donate" onclick="openLink('https://paypal.me/mitraphix')">Donate Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-footer">
+                <p>&copy; 2026 Mitraphix Design</p>
+                <p>Designed & Developed by <strong>Suman Mitra</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <script src="js/CSInterface.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

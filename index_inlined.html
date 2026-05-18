@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Mitraphix Script Launcher</title>
+    <style>
+/* style.css - Complete Native UI */
+
+:root {
+    --bg-main: #323232;
+    --bg-header: #252525;
+    --bg-hover: #3d3d3d;
+    --text-main: #cccccc;
+    --text-dim: #888888;
+    --accent: #0078d4;
+    --danger: #e74c3c;
+    --border: #1a1a1a;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 11px;
+    color: var(--text-main);
+    background-color: var(--bg-main);
+    height: 100%;
+    min-width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    border: 1px solid #1a1a1a; /* Native-style panel border */
+    box-sizing: border-box;
+}
+
+/* UI Elements and Layout */
+.header {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    background-color: #252525;
+    border-bottom: 1px solid #1a1a1a;
+    position: relative;
+    z-index: 100;
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.top-row {
+    margin-bottom: 10px;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+}
+
+#header-logo {
+    max-height: 42px; /* Increased size as requested */
+    width: auto;
+    max-width: 160px;
+    display: block;
+    object-fit: contain;
+}
+
+.actions {
+    display: flex;
+    gap: 4px;
+}
+
+button {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 5px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button:hover {
+    background-color: var(--bg-hover);
+    color: #fff;
+}
+
+button svg {
+    opacity: 0.7;
+}
+
+button:hover svg {
+    opacity: 1;
+}
+
+#search {
+    width: 100%;
+    background-color: #1a1a1a;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#search:focus {
+    border-color: var(--accent);
+}
+
+/* Dropdown Menu */
+#dropdown-menu, #folder-context-menu {
+    position: absolute;
+    background: #2b2b2b;
+    border: 1px solid #444;
+    border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    z-index: 1000;
+    min-width: 160px;
+    padding: 4px 0;
+    animation: menuFade 0.15s ease-out;
+}
+
+#dropdown-menu { top: 44px; right: 12px; }
+
+@keyframes menuFade {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.menu-item {
+    padding: 8px 15px;
+    cursor: pointer;
+    font-size: 11px;
+    color: #ccc;
+    transition: all 0.15s;
+}
+
+.menu-item:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+.menu-item.danger:hover {
+    background: var(--danger);
+}
+
+.divider {
+    height: 1px;
+    background: #444;
+    margin: 4px 0;
+}
+
+/* File Tree */
+#scroll-container {
+    height: calc(100vh - 110px); /* Restored for compact header */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 0;
+    background-color: var(--bg-main); /* Ensure solid background during shifts */
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    position: relative;
+    user-select: none;
+}
+
+.item-content {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.15s;
+}
+
+.item-content:hover {
+    background-color: var(--bg-hover);
+}
+
+.folder > .item-content {
+    font-weight: 600;
+    color: #eee;
+}
+
+.script > .item-content {
+    padding-left: 28px;
+    color: #bbb;
+}
+
+li.expanded > ul {
+    display: block;
+}
+
+li:not(.expanded) > ul {
+    display: none;
+}
+
+.shortcut-badge {
+    margin-left: auto;
+    font-size: 9px;
+    background: #1a1a1a;
+    color: var(--accent);
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid #333;
+    font-family: monospace;
+    opacity: 0.8;
+}
+
+.script:hover .shortcut-badge {
+    opacity: 1;
+    background: #000;
+}
+
+/* Modals */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(6px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 200;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background: #252525;
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid #444;
+    width: 240px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+    animation: modalScale 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes modalScale {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-content.wide { width: 92%; max-width: 440px; padding: 0; overflow: hidden;}
+.modal-content.alert { border-color: #e74c3c; width: 220px; }
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #1a1a1a;
+    border-bottom: 1px solid #333;
+}
+
+.modal-header h4 { margin: 0; font-size: 14px; color: #fff; }
+
+.header-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.1s;
+}
+.close-btn:hover { color: #fff; }
+
+.shortcut-display {
+    background: #111; border: 1px solid #0078d4;
+    padding: 12px; border-radius: 4px; margin-bottom: 20px;
+    font-weight: bold; color: #0078d4; font-size: 14px;
+}
+
+.modal-actions { display: flex; gap: 8px; justify-content: center;}
+.modal-actions button {
+    flex: 1;
+    background: #3e3e3e; color: white; border: none;
+    padding: 8px; border-radius: 4px; cursor: pointer;
+    font-size: 12px;
+}
+.modal-actions button:hover { background: #555; }
+.modal-actions button.primary { background: #0078d4; }
+.modal-actions button.primary:hover { background: #005a9e; }
+.modal-actions button.danger { background: #e74c3c; }
+.modal-actions button.danger:hover { background: #c0392b; }
+
+.hint-text {
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+    font-style: italic;
+    background: #252525;
+    border-bottom: 1px solid #333;
+    margin: 0;
+}
+
+.main-hint {
+    background: transparent;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 6px 12px;
+}
+
+/* Shortcut Manager Table */
+.manager-list-container {
+    max-height: 380px;
+    overflow-y: auto;
+    background: #1e1e1e;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    background: #252525;
+    color: #666;
+    padding: 12px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 1px solid #333;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #2a2a2a;
+    color: #ccc;
+    font-size: 11px;
+    user-select: text; /* Allow copying script names */
+}
+
+.action-btns { display: flex; gap: 4px; }
+.action-btn {
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 10px;
+    border: 1px solid #444;
+    background: #333;
+    color: #ccc;
+    transition: all 0.2s;
+}
+.action-btn:hover { background: #444; border-color: #666; color: #fff; }
+.action-btn.del:hover { background: #e74c3c; border-color: #e74c3c; }
+
+/* About View */
+.about-view {
+    width: 320px;
+    padding: 40px 25px 30px 25px;
+    position: relative;
+}
+
+#about-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 26px;
+    z-index: 10;
+}
+
+.about-logo {
+    width: 160px;
+    margin-bottom: 25px;
+}
+
+.about-view h3 { margin: 10px 0 5px 0; font-size: 18px; color: #fff; font-weight: 600;}
+.about-view .version { font-size: 12px; color: #0078d4; margin-bottom: 20px; font-family: monospace;}
+
+.cta-section {
+    background: #1e1e1e;
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid #333;
+    margin-bottom: 20px;
+}
+
+.cta-text {
+    font-size: 11px;
+    color: #999;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.link-group {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.link-btn {
+    width: 100%;
+    border: none;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.github-btn { background: #333; color: #fff; }
+.github-btn:hover { background: #444; }
+.donate-btn { background: #0078d4; color: #fff; }
+.donate-btn:hover { background: #005a9e; }
+
+.about-footer {
+    border-top: 1px solid #333;
+    padding-top: 15px;
+    font-size: 11px;
+    color: #888;
+}
+
+.about-footer strong { color: #ddd; }
+
+.links {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.link-btn {
+    text-decoration: none;
+    color: #bbb;
+    background: #333;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.link-btn:hover { background: #444; color: #fff; }
+.link-btn.donate { background: #f39c12; color: #fff; font-weight: bold; border: none;}
+.link-btn.donate:hover { background: #e67e22; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(243, 156, 18, 0.4); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #1a1a1a; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #444; }
+::-webkit-scrollbar-corner { background: #1a1a1a; }
+
+/* Toast System */
+#toast-container {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    pointer-events: none;
+}
+
+.toast {
+    background: rgba(0, 120, 212, 0.95);
+    backdrop-filter: blur(8px);
+    color: white;
+    padding: 8px 24px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    margin-bottom: 8px;
+    animation: slideUp 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+    border: 1px solid rgba(255,255,255,0.1);
+    pointer-events: auto;
+    min-width: 160px;
+    text-align: center;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.hidden { display: none !important; }
+
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-row top-row">
+            <div class="logo-container">
+                <img src="logo/Horizontal.svg" alt="Mitraphix" id="header-logo" title="Mitraphix Script Launcher v1.4.3">
+            </div>
+            <div class="actions">
+                <button id="add-folder-btn" title="Add Script Folder">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg>
+                </button>
+                <button id="refresh-btn" title="Refresh Scripts">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                </button>
+                <button id="menu-btn" title="Settings">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="header-row bottom-row">
+            <input type="text" id="search" placeholder="Search Script" autocomplete="off">
+        </div>
+    </div>
+
+    <div id="dropdown-menu" class="hidden">
+        <div class="menu-item" id="shortcut-manager-action">Shortcut Manager</div>
+        <div class="divider"></div>
+        <div class="menu-item danger" id="reset-action">Reset All Settings</div>
+        <div class="divider"></div>
+        <div class="menu-item" id="about-action">About</div>
+    </div>
+
+    <div id="folder-context-menu" class="hidden">
+        <div class="menu-item danger" id="remove-folder-action">Remove Folder</div>
+    </div>
+
+    <div id="scroll-container">
+        <div class="hint-text main-hint">Right-click any script to assign a custom shortcut</div>
+        <div id="file-tree">
+            <div style="padding:20px; color:#888;">Initializing Mitraphix Engine...</div>
+        </div>
+    </div>
+
+    <!-- Shortcut Setter Modal -->
+    <div id="shortcut-modal" class="hidden modal-overlay">
+        <div class="modal-content">
+            <h4 id="modal-title">Set Shortcut</h4>
+            <div class="shortcut-display" id="shortcut-input">Press keys now...</div>
+            <div class="modal-actions">
+                <button id="btn-cancel">Cancel</button>
+                <button id="btn-clear">Clear</button>
+                <button id="btn-save" class="primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shortcut Manager Modal -->
+    <div id="shortcut-manager-modal" class="hidden modal-overlay">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <div class="header-with-icon">
+                    <img src="logo/Icon.svg" width="16" height="16" alt="Icon">
+                    <h4>Shortcut Manager</h4>
+                </div>
+                <button class="close-btn" onclick="document.getElementById('shortcut-manager-modal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="hint-text">Right-click a script in the main list to add a new shortcut</div>
+            <div class="manager-list-container">
+                <table id="shortcut-table">
+                    <thead>
+                        <tr>
+                            <th>Script Name</th>
+                            <th>Shortcut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shortcut-list-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="conflict-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4 style="margin-top:0; color:#e74c3c;">Shortcut Conflict</h4>
+            <p id="conflict-msg" style="font-size:11px; color:#bbb; margin:15px 0;"></p>
+            <div class="modal-actions">
+                <button id="conflict-cancel">Cancel</button>
+                <button id="conflict-confirm" class="danger">Overwrite</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (Shortcuts) -->
+    <div id="delete-confirm-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4>Delete Shortcut?</h4>
+            <p id="delete-msg">Are you sure you want to remove this shortcut?</p>
+            <div class="modal-actions">
+                <button id="cancel-delete">No, Keep It</button>
+                <button id="confirm-delete" class="danger">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4 style="margin-top:0; color:#e74c3c;">Full Reset?</h4>
+            <p style="font-size:11px; color:#bbb; margin:15px 0;">This will delete ALL saved folders and keyboard shortcuts. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="reset-cancel">Cancel</button>
+                <button id="reset-confirm" class="danger">Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Folder Removal Confirmation Modal -->
+    <div id="folder-delete-modal" class="hidden modal-overlay">
+        <div class="modal-content alert">
+            <h4>Remove Folder?</h4>
+            <p id="folder-delete-msg">Are you sure you want to remove this folder from the launcher?</p>
+            <div class="modal-actions">
+                <button id="cancel-folder-delete">No, Keep It</button>
+                <button id="confirm-folder-delete" class="danger">Yes, Remove</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- About Modal -->
+    <div id="about-modal" class="hidden modal-overlay">
+        <div class="modal-content about-view">
+            <button class="close-btn" id="about-close-btn">&times;</button>
+            <img src="logo/Vertical.svg" alt="Mitraphix Logo" class="about-logo">
+            <h3>Mitraphix Script Launcher</h3>
+            <p class="version">v1.4.3 Stable</p>
+            
+            <div class="cta-section">
+                <p class="cta-text">Explore our open-source Illustrator scripts on GitHub. Support future Mitraphix tools with a donation.</p>
+                <div class="links">
+                    <div class="link-group">
+                        <button class="link-btn github-btn" onclick="openLink('https://github.com/mitraphix')">Visit GitHub</button>
+                    </div>
+                    <div class="link-group">
+                        <button class="link-btn donate" onclick="openLink('https://paypal.me/mitraphix')">Donate Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-footer">
+                <p>&copy; 2026 Mitraphix Design</p>
+                <p>Designed & Developed by <strong>Suman Mitra</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <script>
+/**
+ * CSInterface - Core Version
+ * Architect: Mitraphix Code Architect
+ * Description: A clean, robust, and copy-pasteable version of Adobe's CSInterface.
+ * It strictly handles the bridge between CEP (HTML/JS) and ExtendScript (JSX).
+ */
+
+/**
+ * SystemPath constants for getSystemPath.
+ */
+var SystemPath = {
+    USER_DATA: "userData",
+    COMMON_FILES: "commonFiles",
+    MY_DOCUMENTS: "myDocuments",
+    APPLICATION: "application",
+    EXTENSION: "extension",
+    HOST_APPLICATION: "hostApplication"
+};
+
+function CSInterface() {}
+
+// Attach to constructor for standard Adobe compatibility
+CSInterface.SystemPath = SystemPath;
+
+/**
+ * Executes an ExtendScript (JSX) string.
+ * @param {String} script - The JSX string to execute.
+ * @param {Function} callback - The callback function to handle the result.
+ */
+CSInterface.prototype.evalScript = function(script, callback) {
+    if (callback === null || callback === undefined) {
+        callback = function(result) {};
+    }
+    try {
+        if (window.__adobe_cep__) {
+            window.__adobe_cep__.evalScript(script, callback);
+        } else {
+            console.error("CSInterface Error: window.__adobe_cep__ not found.");
+        }
+    } catch (e) {
+        console.error("CSInterface Error: Failed to execute evalScript.\n", e);
+    }
+};
+
+/**
+ * Gets the host environment information.
+ * @returns {Object} JSON Object containing host info (appId, version, etc.)
+ */
+CSInterface.prototype.getHostEnvironment = function() {
+    try {
+        if (window.__adobe_cep__) {
+            return JSON.parse(window.__adobe_cep__.getHostEnvironment());
+        }
+    } catch (e) {}
+    return null;
+};
+
+/**
+ * Gets the ID of the current extension.
+ * @returns {String} Extension ID
+ */
+CSInterface.prototype.getExtensionID = function() {
+    try {
+        if (window.__adobe_cep__) {
+            return window.__adobe_cep__.getExtensionId();
+        }
+    } catch (e) {}
+    return "";
+};
+
+/**
+ * Retrieves the System Path.
+ * @param {String} pathType - Type of path (e.g., 'userData', 'commonFiles', 'myDocuments')
+ * @returns {String} The absolute path.
+ */
+CSInterface.prototype.getSystemPath = function(pathType) {
+    var path = "";
+    try {
+        if (window.__adobe_cep__) {
+            path = window.__adobe_cep__.getSystemPath(pathType);
+            try { path = decodeURI(path); } catch(e) {}
+            
+            var OSVersion = this.getOSInformation();
+            if (OSVersion.indexOf("Windows") >= 0) {
+                path = path.replace("file:///", "");
+            } else if (OSVersion.indexOf("Mac") >= 0) {
+                path = path.replace("file://", "");
+            }
+        }
+    } catch (e) {
+        console.error("CSInterface Error: Failed to get system path.", e);
+    }
+    return path;
+};
+
+/**
+ * Retrieves the OS Information.
+ * @returns {String} Operating System details.
+ */
+CSInterface.prototype.getOSInformation = function() {
+    var userAgent = navigator.userAgent;
+    if ((navigator.platform === "MacIntel") || (navigator.platform === "Macintosh")) {
+        var result = "Mac OS ";
+        var match = userAgent.match(/Mac OS X ([0-9_]+)/);
+        if (match) {
+            result += match[1].replace(/_/g, ".");
+        }
+        return result;
+    } else if (userAgent.indexOf("Windows") >= 0) {
+        return "Windows";
+    }
+    return "Unknown OS";
+};
+
+/**
+ * Opens a URL in the default native web browser.
+ * @param {String} url - The URL to open.
+ */
+CSInterface.prototype.openURLInDefaultBrowser = function(url) {
+    try {
+        if (window.__adobe_cep__) {
+            window.__adobe_cep__.openURLInDefaultBrowser(url);
+        }
+    } catch (e) {}
+};
+
+/**
+ * Adds an event listener to CEP events.
+ * @param {String} type - The event type.
+ * @param {Function} listener - The event handler.
+ * @param {Object} obj - Optional object.
+ */
+CSInterface.prototype.addEventListener = function(type, listener, obj) {
+    try {
+        if (window.__adobe_cep__) {
+            window.__adobe_cep__.addEventListener(type, listener, obj);
+        }
+    } catch (e) {}
+};
+
+/**
+ * Removes a CEP event listener.
+ * @param {String} type - The event type.
+ * @param {Function} listener - The event handler.
+ * @param {Object} obj - Optional object.
+ */
+CSInterface.prototype.removeEventListener = function(type, listener, obj) {
+    try {
+        if (window.__adobe_cep__) {
+            window.__adobe_cep__.removeEventListener(type, listener, obj);
+        }
+    } catch (e) {}
+};
+
+/**
+ * Dispatches a CEP event.
+ * @param {Object} event - The CEPEvent object to dispatch.
+ */
+CSInterface.prototype.dispatchEvent = function(event) {
+    try {
+        if (window.__adobe_cep__) {
+            if (typeof event.data === "object") {
+                event.data = JSON.stringify(event.data);
+            }
+            window.__adobe_cep__.dispatchEvent(event);
+        }
+    } catch (e) {}
+};
+
+/**
+ * Gets the UI scale factor.
+ */
+CSInterface.prototype.getScaleFactor = function() {
+    try {
+        if (window.__adobe_cep__) {
+            return window.__adobe_cep__.getScaleFactor();
+        }
+    } catch (e) {}
+    return 1;
+};
+
+/**
+ * Request to close the current extension.
+ */
+CSInterface.prototype.closeExtension = function() {
+    try {
+        if (window.__adobe_cep__) {
+            window.__adobe_cep__.closeExtension();
+        }
+    } catch (e) {}
+};
+
+/**
+ * Constructs a new CEPEvent object.
+ */
+function CEPEvent(type, scope) {
+    this.type = type;
+    this.scope = scope;
+    this.appId = "";
+    this.extensionId = "";
+    this.data = "";
+}
+
+</script>
+    <script>
+/**
+ * main.js - Core UI, Auto-Expand, Safe Picker & Direct Shortcut Logic
+ */
+
+// 1. GLOBAL ERROR HANDLER (MUST BE FIRST)
+window.onerror = function(msg, url, line, col, error) {
+    var errorDiv = document.createElement('div');
+    errorDiv.style = "position:fixed; bottom:0; left:0; right:0; background:rgba(231, 76, 60, 0.95); color:white; padding:15px; font-size:12px; z-index:999999; border-top:2px solid white;";
+    errorDiv.innerHTML = "<strong>CRITICAL STARTUP ERROR:</strong> " + msg + "<br><small>Line: " + line + " in " + (url ? url.substring(url.lastIndexOf('/')+1) : "unknown") + "</small>";
+    errorDiv.onclick = function() { this.style.display='none'; };
+    if (document.body) {
+        document.body.appendChild(errorDiv);
+    } else {
+        alert("CRITICAL ERROR: " + msg + " (Line " + line + ")");
+    }
+    return false;
+};
+
+var csInterface = new CSInterface();
+var scriptListData = [];
+
+// Global State (Initialized in init)
+var settings = null, savedFolders = [], scriptShortcuts = {}, expandedState = {};
+
+// --- DataStore Module (Persistent File Storage) ---
+var DataStore = (function() {
+    var fs = null, path = null, storageDir = null, storageFile = null;
+    
+    try {
+        // Attempt to load Node.js modules
+        if (typeof require !== 'undefined') {
+            fs = require('fs');
+            path = require('path');
+        } else if (window.require) {
+            fs = window.require('fs');
+            path = window.require('path');
+        }
+
+        if (fs && path) {
+            // CEP standard way to get user data path
+            var userDataPath = csInterface.getSystemPath(SystemPath.USER_DATA);
+            if (userDataPath) {
+                storageDir = path.join(userDataPath, "Mitraphix_Script_Launcher");
+                storageFile = path.join(storageDir, "storage.json");
+
+                if (!fs.existsSync(storageDir)) {
+                    fs.mkdirSync(storageDir, { recursive: true });
+                }
+            } else {
+                fs = null; // Fallback if path failed
+            }
+        }
+    } catch (e) {
+        console.warn("Node.js initialization failed. Falling back to localStorage.", e);
+        fs = null;
+    }
+
+    return {
+        save: function(data) {
+            if (fs && storageFile) {
+                try {
+                    var previousData = null;
+                    try { 
+                        if (fs.existsSync(storageFile)) {
+                            previousData = JSON.parse(fs.readFileSync(storageFile, 'utf8')); 
+                        }
+                    } catch(e){}
+                    
+                    if (previousData && previousData.folders && previousData.folders.length > 1 && (!data.folders || data.folders.length <= 1)) {
+                        fs.writeFileSync(storageFile + ".emergency", JSON.stringify(previousData, null, 4), 'utf8');
+                    }
+
+                    var dataStr = JSON.stringify(data, null, 4);
+                    var tempFile = storageFile + ".tmp";
+                    fs.writeFileSync(tempFile, dataStr, 'utf8');
+
+                    if (fs.existsSync(storageFile)) {
+                        fs.copyFileSync(storageFile, storageFile + ".bak");
+                    }
+                    fs.renameSync(tempFile, storageFile);
+                } catch (e) {
+                    console.error("Failed to save to file:", e);
+                }
+            }
+            localStorage.setItem('mitraphix_storage_backup', JSON.stringify(data));
+        },
+        load: function() {
+            var data = null;
+            
+            if (fs && storageFile && fs.existsSync(storageFile)) {
+                try {
+                    var fileContent = fs.readFileSync(storageFile, 'utf8');
+                    if (fileContent && fileContent.trim() !== "") {
+                        data = JSON.parse(fileContent);
+                    }
+                } catch (e) {
+                    console.error("Failed to read from storage file:", e);
+                }
+            }
+
+            if (!data || !data.folders || data.folders.length === 0) {
+                if (fs && storageFile && fs.existsSync(storageFile + ".bak")) {
+                    try {
+                        var bakContent = fs.readFileSync(storageFile + ".bak", 'utf8');
+                        if (bakContent && bakContent.trim() !== "") {
+                            data = JSON.parse(bakContent);
+                        }
+                    } catch (e) {}
+                }
+            }
+            
+            if (!data || !data.folders) {
+                try {
+                    var backup = localStorage.getItem('mitraphix_storage_backup');
+                    if (backup) {
+                        data = JSON.parse(backup);
+                    }
+                } catch (e) {}
+            }
+
+            if (!data || !data.folders) {
+                try {
+                    var legacyFolders = JSON.parse(localStorage.getItem('mitraphix_folders'));
+                    var legacyShortcuts = JSON.parse(localStorage.getItem('mitraphix_shortcuts'));
+                    if (legacyFolders || legacyShortcuts) {
+                        data = {
+                            folders: legacyFolders || [],
+                            shortcuts: legacyShortcuts || {},
+                            expanded: JSON.parse(localStorage.getItem('mitraphix_expanded')) || {}
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            return data || { folders: [], shortcuts: {}, expanded: {} };
+        }
+    };
+})();
+
+// Double-tap initialization to ensure it runs
+if (document.readyState === "complete") {
+    init();
+} else {
+    window.addEventListener('DOMContentLoaded', init);
+    window.onload = init;
+}
+
+function saveAllSettings() {
+    try {
+        DataStore.save({
+            folders: savedFolders,
+            shortcuts: scriptShortcuts,
+            expanded: expandedState
+        });
+    } catch (e) { console.error("Save Failed:", e); }
+}
+
+function escapeForEval(str) {
+    if (!str) return "";
+    return str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t');
+}
+
+var activeScriptForShortcut = null;
+var tempShortcut = "";
+var folderContextTarget = ""; 
+var isInitialized = false;
+
+function init() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    // Startup Verification
+    setTimeout(function() { 
+        showToast("Mitraphix Launcher v1.4.3 Active"); 
+    }, 500);
+
+    try {
+        // Load Settings Safely
+        settings = DataStore.load();
+        savedFolders = settings.folders || [];
+        scriptShortcuts = settings.shortcuts || {};
+        expandedState = settings.expanded || {};
+
+        setupUIEvents();
+        
+        // Immediate load attempt
+        loadScripts();
+
+        // Background recovery attempt (Non-blocking)
+        if (savedFolders.length === 0) {
+            csInterface.evalScript('MitraphixBackend.getDefaultScriptFolder()', function(defPath) {
+                if (defPath && defPath !== "" && defPath.indexOf("Error") === -1) {
+                    var cleanPath = defPath.replace(/\\/g, "/");
+                    if (savedFolders.indexOf(cleanPath) === -1) {
+                        savedFolders.push(cleanPath);
+                        saveAllSettings();
+                        loadScripts(); // Refresh once found
+                    }
+                }
+            });
+        }
+
+        // Silent Watchdog for startup stability (Retry if still empty after 3s)
+        var recoveryAttempts = 0;
+        var recoveryInterval = setInterval(function() {
+            if (savedFolders.length > 0 || recoveryAttempts >= 10) {
+                clearInterval(recoveryInterval);
+            } else {
+                var freshSettings = DataStore.load();
+                if (freshSettings && freshSettings.folders && freshSettings.folders.length > 0) {
+                    savedFolders = freshSettings.folders;
+                    scriptShortcuts = freshSettings.shortcuts;
+                    expandedState = freshSettings.expanded;
+                    loadScripts();
+                    clearInterval(recoveryInterval);
+                }
+                recoveryAttempts++;
+            }
+        }, 3000);
+    } catch (e) {
+        console.error("Init Failed:", e);
+        document.body.innerHTML += "<div style='color:red; padding:20px; background:#000;'>Fatal Error: " + e.message + "</div>";
+    }
+}
+
+function setupUIEvents() {
+    function safeClick(id, fn) {
+        var el = document.getElementById(id);
+        if (el) el.onclick = fn;
+    }
+
+    window.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+    csInterface.addEventListener("com.adobe.csxs.events.WindowVisibilityChanged", function() {
+        setTimeout(function() {
+            var searchInput = document.getElementById('search');
+            if (searchInput) searchInput.blur(); 
+            window.focus();
+        }, 50); 
+    });
+
+    var menuBtn = document.getElementById('menu-btn');
+    var dropdown = document.getElementById('dropdown-menu');
+    var folderMenu = document.getElementById('folder-context-menu');
+    
+    if (menuBtn) {
+        menuBtn.onclick = function(e) {
+            e.stopPropagation();
+            if (folderMenu) folderMenu.classList.add('hidden');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        };
+    }
+    
+    document.onclick = function(e) {
+        if (dropdown && !dropdown.classList.contains('hidden')) dropdown.classList.add('hidden');
+        if (folderMenu && !folderMenu.classList.contains('hidden')) folderMenu.classList.add('hidden');
+        
+        if (e.target.classList.contains('modal-overlay')) {
+            e.target.classList.add('hidden');
+            activeScriptForShortcut = null;
+            folderContextTarget = "";
+        }
+    };
+
+    safeClick('shortcut-manager-action', openShortcutManager);
+    safeClick('about-action', function() { var m = document.getElementById('about-modal'); if (m) m.classList.remove('hidden'); });
+    safeClick('about-close-btn', function() { var m = document.getElementById('about-modal'); if (m) m.classList.add('hidden'); });
+
+    safeClick('reset-action', function() {
+        var m = document.getElementById('reset-modal');
+        if (m) m.classList.remove('hidden');
+        if (dropdown) dropdown.classList.add('hidden');
+    });
+
+    safeClick('reset-cancel', function() { var m = document.getElementById('reset-modal'); if (m) m.classList.add('hidden'); });
+    safeClick('reset-confirm', function() {
+        savedFolders = []; scriptShortcuts = {};
+        localStorage.removeItem('mitraphix_storage_backup');
+        try {
+            var userDataPath = csInterface.getSystemPath(SystemPath.USER_DATA);
+            var baseFile = userDataPath + '/Mitraphix_Script_Launcher/storage.json';
+            // Node-based wipe if available
+            if (typeof require !== 'undefined') {
+                var fsNode = require('fs');
+                if (fsNode.existsSync(baseFile)) fsNode.unlinkSync(baseFile);
+            }
+        } catch(e) {}
+        document.getElementById('reset-modal').classList.add('hidden');
+        showToast("Settings Reset");
+        loadScripts(); // Refresh UI
+    };
+
+    document.getElementById('remove-folder-action').onclick = function(e) {
+        e.stopPropagation();
+        if (folderContextTarget !== "") {
+            document.getElementById('folder-delete-modal').classList.remove('hidden');
+            folderMenu.classList.add('hidden');
+        }
+    };
+
+    document.getElementById('refresh-btn').onclick = function() {
+        loadScripts();
+        showToast("Scripts Refreshed!");
+    };
+    
+    document.getElementById('search').oninput = function() {
+        var query = this.value.toLowerCase();
+        renderTree(filterData(scriptListData, query), query.length > 0);
+    };
+
+    document.getElementById('add-folder-btn').onclick = function() {
+        csInterface.evalScript('MitraphixBackend.selectScriptFolderSecure()', function(newPath) {
+            if (newPath && newPath !== "" && newPath.indexOf("Error") === -1) {
+                processNewFolder(newPath);
+            }
+        });
+    };
+
+    window.addEventListener("keydown", handleGlobalShortcuts);
+    setupModalListeners();
+}
+
+function attemptDataRecovery() {
+    if (savedFolders.length === 0) {
+        var rec = DataStore.load();
+        if (rec.folders && rec.folders.length > 0) {
+            savedFolders = rec.folders;
+            scriptShortcuts = rec.shortcuts;
+            expandedState = rec.expanded;
+            loadScripts();
+            return true;
+        }
+    }
+    return false;
+}
+
+function processNewFolder(pathStr) {
+    var newPath = pathStr.replace(/\\/g, "/");
+    if (newPath.charAt(newPath.length - 1) === '/') {
+        newPath = newPath.slice(0, -1);
+    }
+    var exists = savedFolders.some(function(f) { return f.toLowerCase() === newPath.toLowerCase(); });
+    if (!exists) {
+        savedFolders.push(newPath);
+        saveAllSettings();
+        loadScripts();
+        showToast("Folder Added");
+    }
+}
+
+function loadScripts() {
+    var container = document.getElementById('file-tree');
+    if (!container) return;
+
+    if (savedFolders.length === 0) {
+        container.innerHTML = "<ul><li style='padding:15px; color:#f1c40f;'>No folders found. Click Folder icon in the header to add your script directory.</li></ul>";
+        return;
+    }
+
+    container.innerHTML = "<div class='hint-text main-hint'>Checking folders [" + savedFolders.length + "]...</div>";
+
+    var safePathsStr = escapeForEval(savedFolders.join("|||"));
+    csInterface.evalScript("MitraphixBackend.scanFolders('" + safePathsStr + "')", function(result) {
+        if (!result) {
+            container.innerHTML = "<ul><li style='padding:15px; color:#e74c3c;'>ExtendScript returned no result.</li></ul>";
+            return;
+        }
+        
+        if(result.indexOf("Error") === -1 && result !== "EvalScript error.") {
+            try {
+                scriptListData = JSON.parse(result);
+                if (scriptListData.length === 0) {
+                    container.innerHTML = "<li style='padding:15px; color:#f1c40f;'>No scripts found. Click Folder icon to add.</li>";
+                } else {
+                    var searchInput = document.getElementById('search');
+                    var query = searchInput ? searchInput.value.toLowerCase() : "";
+                    renderTree(filterData(scriptListData, query), query.length > 0);
+                }
+            } catch (e) {
+                container.innerHTML = "<li style='padding:15px; color:#e74c3c;'>Data Parsing Error. Reset from settings.</li>";
+            }
+        } else {
+            container.innerHTML = "<li style='padding:15px; color:#e74c3c;'>" + (result || "Failed to scan.") + "</li>";
+        }
+    });
+}
+
+function renderTree(data, isSearching) {
+    var container = document.getElementById('file-tree');
+    if (!container) return;
+    container.innerHTML = "";
+
+    if (data.length === 0 && isSearching) {
+        container.innerHTML = "<div class='hint-text main-hint' style='padding:15px;'>No matching scripts found.</div>";
+        return;
+    }
+
+    function buildUI(nodes, parentElement) {
+        var ul = document.createElement('ul');
+        nodes.forEach(function(node) {
+            var li = document.createElement('li');
+            var isFolder = node.type === "folder";
+            
+            var content = document.createElement('div');
+            content.className = "item-content";
+            
+            var textSpan = document.createElement('span');
+            var isExpanded = expandedState[node.path] || isSearching;
+            textSpan.textContent = (isFolder ? (isExpanded ? "â–¾ " : "â–¸ ") : "") + node.name;
+            content.appendChild(textSpan);
+
+            if (!isFolder && scriptShortcuts[node.path]) {
+                var badge = document.createElement('span');
+                badge.className = "shortcut-badge";
+                var displayShortcut = scriptShortcuts[node.path];
+                if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) {
+                    displayShortcut = displayShortcut.replace("CTRL", "CMD");
+                }
+                badge.textContent = displayShortcut;
+                content.appendChild(badge);
+            }
+
+            li.appendChild(content);
+            li.className = node.type;
+            if (isFolder && isExpanded) li.classList.add('expanded');
+            
+            li.onclick = function(e) {
+                e.stopPropagation();
+                if (node.type === "script") {
+                    csInterface.evalScript("MitraphixBackend.runScript('" + node.path.replace(/\\/g, "/") + "')");
+                } else {
+                    if (isSearching) return; 
+                    var isNowExpanded = !this.classList.contains('expanded');
+                    if (isNowExpanded) {
+                        this.classList.add('expanded');
+                        textSpan.textContent = "â–¾ " + node.name;
+                        expandedState[node.path] = true;
+                    } else {
+                        this.classList.remove('expanded');
+                        textSpan.textContent = "â–¸ " + node.name;
+                        delete expandedState[node.path];
+                    }
+                    saveAllSettings();
+                }
+            };
+
+            if (isFolder) {
+                li.oncontextmenu = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    document.getElementById('dropdown-menu').classList.add('hidden');
+                    folderContextTarget = node.path;
+                    var folderMenu = document.getElementById('folder-context-menu');
+                    var x = e.clientX;
+                    var y = e.clientY;
+                    if (x + 150 > window.innerWidth) x = window.innerWidth - 150;
+                    if (y + 50 > window.innerHeight) y = window.innerHeight - 50;
+                    folderMenu.style.left = x + "px";
+                    folderMenu.style.top = y + "px";
+                    folderMenu.classList.remove('hidden');
+                };
+            } else {
+                li.oncontextmenu = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    document.getElementById('dropdown-menu').classList.add('hidden');
+                    document.getElementById('folder-context-menu').classList.add('hidden');
+                    openShortcutModal(node);
+                };
+            }
+
+            if (node.children && node.children.length > 0) {
+                buildUI(node.children, li);
+            }
+            ul.appendChild(li);
+        });
+        parentElement.appendChild(ul);
+    }
+    buildUI(data, container);
+}
+
+function filterData(data, query) {
+    if (!query) return data;
+    return data.map(function(node) {
+        var newNode = {};
+        for (var key in node) { newNode[key] = node[key]; }
+        if (newNode.children) newNode.children = filterData(newNode.children, query);
+        var match = newNode.name.toLowerCase().indexOf(query) > -1;
+        var hasChildren = newNode.children && newNode.children.length > 0;
+        return (match || hasChildren) ? newNode : null;
+    }).filter(function(n) { return n !== null; });
+}
+
+function handleGlobalShortcuts(e) {
+    var openModals = document.querySelectorAll('.modal-overlay:not(.hidden)');
+    if (openModals.length > 0) return; 
+
+    var activeEl = document.activeElement;
+    var isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+    var hasModifier = (e.ctrlKey || e.altKey || e.metaKey);
+    var isFunctionKey = (e.key && e.key.length > 1 && e.key.startsWith("F"));
+
+    // BLOCK shortcuts ONLY when typing in the search bar (or any input)
+    // Shift is allowed for typing, but Ctrl/Alt/Meta bypass the block
+    if (isTyping && !hasModifier && !isFunctionKey) {
+        if (e.key === "Escape" || e.key === "Esc") {
+            activeEl.blur();
+        }
+        return; 
+    }
+
+    var keys = [];
+    if (e.ctrlKey || e.metaKey) keys.push("CTRL");
+    if (e.altKey) keys.push("ALT");
+    if (e.shiftKey) keys.push("SHIFT");
+    
+    var key = e.key.toUpperCase();
+    if (["CONTROL", "ALT", "SHIFT", "META", "ESCAPE", "ENTER", " "].indexOf(key) === -1 && key.trim() !== "") {
+        keys.push(key);
+        var combo = keys.join("+");
+
+        var targetPath = null;
+        for (var path in scriptShortcuts) {
+            if (scriptShortcuts[path] === combo) {
+                targetPath = path;
+                break;
+            }
+        }
+
+        if (targetPath) {
+            e.preventDefault();
+            e.stopPropagation();
+            csInterface.evalScript("MitraphixBackend.runScript('" + targetPath.replace(/\\/g, "/") + "')");
+            return;
+        }
+    }
+}
+
+function openShortcutModal(node) {
+    activeScriptForShortcut = node;
+    tempShortcut = scriptShortcuts[node.path] || "";
+    var displayName = node.name;
+    if (displayName.length > 25) displayName = displayName.substring(0, 22) + "...";
+    document.getElementById('modal-title').textContent = "Shortcut for: " + displayName;
+    var displayValue = tempShortcut || "Press keys now...";
+    if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) {
+        displayValue = displayValue.replace("CTRL", "CMD");
+    }
+    document.getElementById('shortcut-input').textContent = displayValue;
+    document.getElementById('shortcut-modal').classList.remove('hidden');
+}
+
+function setupModalListeners() {
+    var modal = document.getElementById('shortcut-modal');
+    var input = document.getElementById('shortcut-input');
+
+    window.addEventListener("keydown", function(e) {
+        if (modal.classList.contains('hidden')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var keys = [];
+        if (e.ctrlKey || e.metaKey) keys.push("CTRL");
+        if (e.altKey) keys.push("ALT");
+        if (e.shiftKey) keys.push("SHIFT");
+        var key = e.key.toUpperCase();
+        if (["CONTROL", "ALT", "SHIFT", "META", "ESCAPE", "ENTER", "TAB", " "].indexOf(key) === -1 && key.trim() !== "") {
+            keys.push(key);
+            tempShortcut = keys.join("+");
+            input.textContent = tempShortcut;
+        }
+    });
+
+    document.getElementById('btn-save').onclick = function() {
+        if (activeScriptForShortcut) {
+            if (tempShortcut && tempShortcut !== "Press keys now...") {
+                var existingPath = null;
+                for (var p in scriptShortcuts) {
+                    if (scriptShortcuts[p] === tempShortcut && p !== activeScriptForShortcut.path) {
+                        existingPath = p;
+                        break;
+                    }
+                }
+                if (existingPath) {
+                    var existingName = existingPath.split(/[\\\/]/).pop();
+                    var conflictModal = document.getElementById('conflict-modal');
+                    document.getElementById('conflict-msg').textContent = "This shortcut is already used by '" + existingName + "'. Do you want to overwrite it?";
+                    conflictModal.classList.remove('hidden');
+                    document.getElementById('conflict-confirm').onclick = function() {
+                        delete scriptShortcuts[existingPath];
+                        scriptShortcuts[activeScriptForShortcut.path] = tempShortcut;
+                        saveAllSettings();
+                        var query = document.getElementById('search').value.toLowerCase();
+                        renderTree(filterData(scriptListData, query), query.length > 0);
+                        conflictModal.classList.add('hidden');
+                        document.getElementById('shortcut-modal').classList.add('hidden');
+                        showToast("Shortcut Overwritten");
+                    };
+                    document.getElementById('conflict-cancel').onclick = function() { conflictModal.classList.add('hidden'); };
+                    return;
+                }
+                scriptShortcuts[activeScriptForShortcut.path] = tempShortcut;
+            } else {
+                delete scriptShortcuts[activeScriptForShortcut.path];
+            }
+            saveAllSettings();
+            var query = document.getElementById('search').value.toLowerCase();
+            renderTree(filterData(scriptListData, query), query.length > 0);
+            if (!document.getElementById('shortcut-manager-modal').classList.contains('hidden')) renderShortcutList();
+            showToast("Shortcut Saved!");
+        }
+        modal.classList.add('hidden');
+    };
+
+    document.getElementById('btn-clear').onclick = function() { tempShortcut = ""; input.textContent = "No Shortcut"; };
+    document.getElementById('btn-cancel').onclick = function() { modal.classList.add('hidden'); };
+}
+
+function openShortcutManager() {
+    renderShortcutList();
+    document.getElementById('shortcut-manager-modal').classList.remove('hidden');
+}
+
+function renderShortcutList() {
+    var body = document.getElementById('shortcut-list-body');
+    body.innerHTML = "";
+    var paths = Object.keys(scriptShortcuts).sort(function(a, b) {
+        var nameA = a.split(/[\\\/]/).pop().toLowerCase();
+        var nameB = b.split(/[\\\/]/).pop().toLowerCase();
+        return nameA < nameB ? -1 : (nameA > nameB ? 1 : 0);
+    });
+    paths.forEach(function(path) {
+        var combo = scriptShortcuts[path];
+        var name = path.split(/[\\\/]/).pop().replace(/\.(jsx|js)$/i, '');
+        var tr = document.createElement('tr');
+        var tdName = document.createElement('td'); tdName.textContent = name; tr.appendChild(tdName);
+        var tdShortcut = document.createElement('td');
+        var displayCombo = combo;
+        if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) displayCombo = displayCombo.replace("CTRL", "CMD");
+        tdShortcut.innerHTML = "<span class='shortcut-badge'>" + displayCombo + "</span>";
+        tr.appendChild(tdShortcut);
+        var tdActions = document.createElement('td'); tdActions.className = "action-btns";
+        var editBtn = document.createElement('button'); editBtn.className = "action-btn"; editBtn.textContent = "Edit";
+        (function(p) { editBtn.onclick = function() { modifyShortcutInManager(p); }; })(path);
+        var delBtn = document.createElement('button'); delBtn.className = "action-btn del"; delBtn.textContent = "Delete";
+        (function(p) { delBtn.onclick = function() { deleteShortcutInManager(p); }; })(path);
+        tdActions.appendChild(editBtn); tdActions.appendChild(delBtn); tr.appendChild(tdActions);
+        body.appendChild(tr);
+    });
+    if (paths.length === 0) body.innerHTML = "<tr><td colspan='3' style='text-align:center; padding:20px; color:#666;'>No shortcuts assigned yet.</td></tr>";
+}
+
+function findNodeByPath(data, targetPath) {
+    for (var i = 0; i < data.length; i++) {
+        var node = data[i];
+        if (node.path === targetPath) return node;
+        if (node.children) {
+            var found = findNodeByPath(node.children, targetPath);
+            if (found) return found;
+        }
+    }
+    return null;
+}
+
+function modifyShortcutInManager(path) {
+    var node = findNodeByPath(scriptListData, path);
+    if (node) openShortcutModal(node);
+    else openShortcutModal({ name: path.split('/').pop(), path: path });
+}
+
+var pathToDelete = null;
+function deleteShortcutInManager(path) {
+    pathToDelete = path;
+    var name = path.split('/').pop();
+    document.getElementById('delete-msg').textContent = "Are you sure you want to remove the shortcut for '" + name + "'?";
+    document.getElementById('delete-confirm-modal').classList.remove('hidden');
+}
+
+(function setupExtraActions() {
+    document.getElementById('cancel-delete').onclick = function() { document.getElementById('delete-confirm-modal').classList.add('hidden'); pathToDelete = null; };
+    document.getElementById('confirm-delete').onclick = function() {
+        if (pathToDelete) {
+            delete scriptShortcuts[pathToDelete];
+            saveAllSettings();
+            renderShortcutList();
+            loadScripts();
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+            pathToDelete = null;
+        }
+    };
+    document.getElementById('cancel-folder-delete').onclick = function() { document.getElementById('folder-delete-modal').classList.add('hidden'); folderContextTarget = ""; };
+    document.getElementById('confirm-folder-delete').onclick = function() {
+        if (folderContextTarget !== "") {
+            var target = folderContextTarget.replace(/\\/g, "/").toLowerCase();
+            if (target.endsWith("/")) target = target.slice(0, -1);
+            savedFolders = savedFolders.filter(function(f) {
+                var current = f.replace(/\\/g, "/").toLowerCase();
+                if (current.endsWith("/")) current = current.slice(0, -1);
+                return current !== target;
+            });
+            saveAllSettings();
+            folderContextTarget = "";
+            document.getElementById('folder-delete-modal').classList.add('hidden');
+            loadScripts();
+            showToast("[Mitraphix] Folder Removed");
+        }
+    };
+})();
+
+window.openLink = function(url) {
+    try {
+        if (window.cep && window.cep.util && window.cep.util.openURLInDefaultBrowser) window.cep.util.openURLInDefaultBrowser(url);
+        else if (csInterface && csInterface.openURLInDefaultBrowser) csInterface.openURLInDefaultBrowser(url);
+        else window.open(url, '_blank');
+    } catch (e) { window.open(url, '_blank'); }
+};
+
+var toastQueue = [];
+function showToast(message) {
+    var container = document.getElementById('toast-container');
+    if (!container) return;
+
+    if (toastQueue.indexOf(message) !== -1) return;
+    toastQueue.push(message);
+
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    setTimeout(function() {
+        if (toast.parentNode) container.removeChild(toast);
+        var idx = toastQueue.indexOf(message);
+        if (idx !== -1) toastQueue.splice(idx, 1);
+    }, 3000);
+}
+
+</script>
+</body>
+</html>
