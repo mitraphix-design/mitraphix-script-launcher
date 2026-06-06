@@ -2,8 +2,6 @@
 
 **Mitraphix Script Launcher** is a professional, high-performance Adobe Illustrator extension designed to streamline your script-based workflow. It provides a modern, glassmorphic interface to organize, search, and launch your custom scripts with ease.
 
-
-
 ![Mitraphix Script Launcher Screenshot](screenshot.png)
 
 ## ✨ What's New in v1.4.4
@@ -31,10 +29,11 @@
 ## 🛠️ Installation
 
 ### ZXP Package (Recommended)
-1. Download the `.zxp` file from the [Releases](https://github.com/mitraphix/script-launcher/releases) page.
-2. Install it using a ZXP manager like [Anastasiy's Extension Manager](https://install.anastasiy.com/), [ZXP Installer](https://zxpinstaller.com/), or the [aescripts ZXP Installer](https://aescripts.com/learn/post/zxp-installer).
-3. Restart Adobe Illustrator.
-4. Go to `Window > Extensions > Mitraphix Script Launcher`.
+1. Go to the **Deploy > Releases** section in the left sidebar of this GitLab repository.
+2. Download the latest `.zxp` file.
+3. Install it using a ZXP manager like [Anastasiy's Extension Manager](https://install.anastasiy.com/), [ZXP Installer](https://zxpinstaller.com/), or the [aescripts ZXP Installer](https://aescripts.com/learn/post/zxp-installer).
+4. Restart Adobe Illustrator.
+5. Go to `Window > Extensions > Mitraphix Script Launcher`.
 
 ### Manual Development Install
 1. Clone this repository into your extension folder:
@@ -63,18 +62,15 @@ Adobe Illustrator does not natively allow keyboard shortcuts to be assigned dire
 4. Type exactly **Mitraphix Script Launcher** in the prompt window and click **OK**.
 5. Stop the Action recording.
 
-**How it works:** 
-Now, whenever you press `F2`, the Mitraphix Script Launcher will instantly open and take focus. You can then immediately press your custom script shortcut, and the script will execute instantly without needing to touch your mouse!
+**How it works:** Now, whenever you press `F2`, the Mitraphix Script Launcher will instantly open and take focus. You can then immediately press your custom script shortcut, and the script will execute instantly without needing to touch your mouse!
 
 ## 🤝 Support & Contribution
 
 If you find this tool useful, consider supporting future Mitraphix projects:
 
-- **GitHub:** [Follow Mitraphix on GitHub](https://github.com/mitraphix)
+- **GitLab:** [Follow Mitraphix on GitLab](https://gitlab.com/mitraphix)
 - **Donate:** [Support via PayPal](https://paypal.me/mitraphix)
 
 ---
 
-**Designed & Developed by Suman Mitra**  
-© 2026 Mitraphix Design. All rights reserved.
-
+**Designed & Developed by Suman Mitra** © 2026 Mitraphix Design. All rights reserved.

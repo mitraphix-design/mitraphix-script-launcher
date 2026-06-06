@@ -479,6 +479,9 @@ function setupShortcutModalListeners() {
             delete scriptShortcuts[activeScriptForShortcut.path];
             saveAllSettings();
             loadScripts();
+            if (!document.getElementById('shortcut-manager-modal').classList.contains('hidden')) {
+                openShortcutManager();
+            }
         }
         document.getElementById('shortcut-modal').classList.add('hidden');
     };
