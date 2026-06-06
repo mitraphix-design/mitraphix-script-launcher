@@ -453,8 +453,8 @@ td {
     transition: all 0.2s;
 }
 
-.github-btn { background: #333; color: #fff; }
-.github-btn:hover { background: #444; }
+.gitlab-btn { background: #fc6d26; color: #fff; border: none; }
+.gitlab-btn:hover { background: #e24329; }
 .donate-btn { background: #0078d4; color: #fff; }
 .donate-btn:hover { background: #005a9e; }
 
