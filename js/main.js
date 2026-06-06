@@ -421,12 +421,23 @@ function setupShortcutModalListeners() {
         var modal = document.getElementById('shortcut-modal');
         if (modal.classList.contains('hidden')) return;
         
+        var key = e.key.toUpperCase();
+        if (key === "ESCAPE") {
+            e.preventDefault();
+            modal.classList.add('hidden');
+            return;
+        }
+        if (key === "ENTER") {
+            e.preventDefault();
+            document.getElementById('btn-save').click();
+            return;
+        }
+        
         e.preventDefault();
         var keys = [];
         if (e.ctrlKey || e.metaKey) keys.push("CTRL");
         if (e.altKey) keys.push("ALT");
         if (e.shiftKey) keys.push("SHIFT");
-        var key = e.key.toUpperCase();
         if (["CONTROL", "ALT", "SHIFT", "META", "ESCAPE", "ENTER", "TAB", " "].indexOf(key) === -1 && key.trim() !== "") {
             keys.push(key);
             tempShortcut = keys.join("+");
