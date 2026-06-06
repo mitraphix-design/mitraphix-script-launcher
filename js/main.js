@@ -27,12 +27,12 @@ var DataStore = (function() {
     } catch(e) { fs = null; }
 
     return {
-        save: function(data) {
+        save: function(data, allowEmpty) {
             if (!data) return;
             
-            // Watchdog: Prevent saving empty data over a populated store
+            // Watchdog: Prevent saving empty data over a populated store (unless explicitly allowed)
             var previous = this.load();
-            if (previous && previous.folders && previous.folders.length > 0 && (!data.folders || data.folders.length === 0)) {
+            if (!allowEmpty && previous && previous.folders && previous.folders.length > 0 && (!data.folders || data.folders.length === 0)) {
                 console.error("Watchdog: Prevented accidental empty save.");
                 if (fs && storageFile) {
                     try { fs.writeFileSync(storageFile + ".emergency", JSON.stringify(previous, null, 4), 'utf8'); } catch(err){}
@@ -97,7 +97,6 @@ function init() {
     expandedState = settings.expanded || {};
 
     setupUIEvents();
-    loadScripts();
 
     // Default folder recovery
     if (savedFolders.length === 0) {
@@ -136,8 +135,8 @@ function escapeForEval(str) {
     return str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t');
 }
 
-function saveAllSettings() {
-    DataStore.save({ folders: savedFolders, shortcuts: scriptShortcuts, expanded: expandedState });
+function saveAllSettings(allowEmpty) {
+    DataStore.save({ folders: savedFolders, shortcuts: scriptShortcuts, expanded: expandedState }, allowEmpty);
 }
 
 // 3. UI EVENTS & LOGIC
@@ -204,7 +203,7 @@ function setupUIEvents() {
     };
     document.getElementById('reset-confirm').onclick = function() {
         savedFolders = []; scriptShortcuts = {}; expandedState = {};
-        saveAllSettings();
+        saveAllSettings(true); // Allow empty save for explicit reset
         document.getElementById('reset-modal').classList.add('hidden');
         showToast("Settings reset");
         recoverDefaultFolder(); 
@@ -379,7 +378,11 @@ function handleGlobalShortcuts(e) {
     // Shift is allowed for typing, but Ctrl/Alt/Meta bypass the block
     if (isTyping && !hasModifier && !isFunctionKey) {
         if (e.key.toUpperCase() === "ESCAPE") {
+            activeEl.value = "";
             activeEl.blur();
+            // Dispatch input event to refresh list (clear search filtering)
+            var event = new Event('input', { bubbles: true });
+            activeEl.dispatchEvent(event);
         }
         return; 
     }
@@ -500,8 +503,12 @@ function showFolderContextMenu(e, path) {
 
 // Folder Removal
 document.getElementById('confirm-folder-delete').onclick = function() {
-    savedFolders = savedFolders.filter(function(f) { return f !== folderContextTarget; });
-    saveAllSettings();
+    savedFolders = savedFolders.filter(function(f) {
+        var cleanF = f.replace(/\\/g, "/").toLowerCase();
+        var cleanTarget = folderContextTarget.replace(/\\/g, "/").toLowerCase();
+        return cleanF !== cleanTarget;
+    });
+    saveAllSettings(true); // Allow empty save if all folders are removed
     document.getElementById('folder-delete-modal').classList.add('hidden');
     loadScripts();
     showToast("Folder removed");
@@ -537,10 +544,21 @@ function openShortcutManager() {
         delBtn.textContent = "Delete";
         (function(p) {
             delBtn.onclick = function() {
-                delete scriptShortcuts[p];
-                saveAllSettings();
-                openShortcutManager();
-                loadScripts();
+                var deleteModal = document.getElementById('delete-confirm-modal');
+                var deleteMsg = document.getElementById('delete-msg');
+                deleteMsg.textContent = "Are you sure you want to remove the shortcut for '" + p.split(/[\\\/]/).pop() + "'?";
+                deleteModal.classList.remove('hidden');
+                
+                document.getElementById('confirm-delete').onclick = function() {
+                    delete scriptShortcuts[p];
+                    saveAllSettings();
+                    openShortcutManager();
+                    loadScripts();
+                    deleteModal.classList.add('hidden');
+                };
+                document.getElementById('cancel-delete').onclick = function() {
+                    deleteModal.classList.add('hidden');
+                };
             };
         })(path);
         
