@@ -4,13 +4,14 @@
 
 ![Mitraphix Script Launcher Screenshot](screenshot.png)
 
-## ✨ What's New in v1.4.4
+## ✨ What's New in v1.4.5
 
-- **Smart Search Protection:** Automatically blurs the search input when the panel loses focus or window visibility changes, preventing accidental keyboard shortcut triggers.
-- **Native Escape Support:** Use the `Escape` key to instantly clear and exit the search input focus.
-- **Improved UI Stability:** Refined layout alignment and standardized Shortcut Manager interface for a more professional feel.
-- **Instant State Updates:** Changes made in the Shortcut Manager now reflect immediately across the entire extension.
-- **Optimized Modal Layering:** Improved z-index management to ensure smooth interaction with all UI elements.
+- **Persistent AppData Storage:** Enabled Node.js integration inside the CEP engine, allowing settings and script shortcuts to be permanently written to your local drive (`storage.json` under AppData) instead of temporary browser cache.
+- **Fixed Folder Removal:** Corrected path-handling comparison so that removing script folders now works reliably on Windows.
+- **Watchdog Saving Refinements:** Resolved a bug that blocked explicit empty configuration saves, such as when executing a "Reset All Settings" or removing the last remaining folder.
+- **Improved Escape Key Control:** Pressing the `Escape` key inside the search bar now fully clears the search value, resets the filter list, and exits input focus.
+- **Shortcut Modal Keyboard Navigation:** Added support for the `Escape` key to cancel/close the shortcut setter modal and the `Enter` key to submit/save it.
+- **Delete Confirmation Modal:** Integrated a confirmation modal when deleting custom shortcuts from the Shortcut Manager to prevent accidental deletions.
 
 ## 🚀 Key Features
 
